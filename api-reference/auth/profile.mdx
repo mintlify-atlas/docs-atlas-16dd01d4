@@ -1,0 +1,70 @@
+---
+title: "GET /auth/profile"
+description: "Returns the authenticated user's profile data. Requires a valid JWT Bearer token. Returns full user account details including role."
+---
+
+Use this endpoint to retrieve the profile of the currently authenticated user. The server extracts the user ID from the JWT payload, fetches the full user record from the database, and returns it. You must include a valid Bearer token in the `Authorization` header — requests without a token or with an expired token are rejected with a `401 Unauthorized` error.
+
+## Endpoint
+
+| Field | Value |
+|-------|-------|
+| Method | `GET` |
+| Path | `/auth/profile` |
+| Auth | Bearer token required (AuthGuard) |
+
+## Headers
+
+<ParamField header="Authorization" type="string" required>
+  Your JWT Bearer token in the format `Bearer <token>`. Obtain a token from the [register](/api-reference/auth/register) or [login](/api-reference/auth/login) endpoints.
+</ParamField>
+
+## Example request
+
+```bash
+curl --request GET \
+  --url https://your-api-host/auth/profile \
+  --header 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'
+```
+
+## Response
+
+A successful request returns HTTP `200` with the following body:
+
+<ResponseField name="message" type="string">
+  A human-readable confirmation. Value: `"Profile retrieved successfully"`.
+</ResponseField>
+
+<ResponseField name="status" type="string">
+  Request status indicator. Value: `"ok"`.
+</ResponseField>
+
+<ResponseField name="data" type="object">
+  The authenticated user's profile.
+  <Expandable title="properties">
+    <ResponseField name="_id" type="string">
+      The unique MongoDB document ID for the user.
+    </ResponseField>
+    <ResponseField name="fname" type="string">
+      The user's first name.
+    </ResponseField>
+    <ResponseField name="lname" type="string">
+      The user's last name.
+    </ResponseField>
+    <ResponseField name="email" type="string">
+      The user's email address.
+    </ResponseField>
+    <ResponseField name="role" type="string">
+      The user's assigned role (e.g. `"student"`).
+    </ResponseField>
+    <ResponseField name="__v" type="number">
+      Mongoose internal version key.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Error responses
+
+| Status | Cause |
+|--------|-------|
+| `401 Unauthorized` | The `Authorization` header is missing, the token is malformed, or the token has expired (tokens expire after 1 hour). |

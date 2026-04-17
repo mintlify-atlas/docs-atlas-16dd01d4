@@ -1,0 +1,72 @@
+---
+title: "Retrieve your user profile"
+description: "GET /auth/profile returns the authenticated user's account details. Requires a valid JWT Bearer token in the Authorization header."
+---
+
+After logging in or registering, you can fetch your account details at any time by sending a `GET` request to `/auth/profile`. This endpoint is protected by `AuthGuard` — you must include a valid JWT Bearer token in the `Authorization` header, or the request will be rejected with a `401 Unauthorized` response.
+
+## Request
+
+```bash
+GET /auth/profile
+Authorization: Bearer <token>
+```
+
+### Header parameters
+
+<ParamField header="Authorization" type="string" required>
+  A valid JWT Bearer token obtained from `/auth/register` or `/auth/login`. Format: `Bearer <token>`.
+</ParamField>
+
+## Example
+
+```bash
+curl --request GET \
+  --url https://your-api-host/auth/profile \
+  --header 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'
+```
+
+## Response
+
+A successful request returns HTTP `200` with your user record:
+
+```json
+{
+  "message": "Profile retrieved successfully",
+  "status": "ok",
+  "data": {
+    "_id": "664f1a2b3c4d5e6f7a8b9c0d",
+    "fname": "Ada",
+    "lname": "Lovelace",
+    "email": "ada@example.com",
+    "role": "student",
+    "__v": 0
+  }
+}
+```
+
+### Response fields
+
+| Field       | Type   | Description                                              |
+|-------------|--------|----------------------------------------------------------|
+| `message`   | string | Human-readable confirmation message.                     |
+| `status`    | string | Always `"ok"` on success.                                |
+| `data._id`  | string | MongoDB document ID for the user.                        |
+| `data.fname`| string | User's first name.                                       |
+| `data.lname`| string | User's last name.                                        |
+| `data.email`| string | User's email address.                                    |
+| `data.role` | string | User's role: `admin` or `student`.                       |
+
+<Note>
+  The `password` field is stored as a bcrypt hash in the database. It is not included in the profile response.
+</Note>
+
+## Errors
+
+| Status | Reason                                                                 |
+|--------|------------------------------------------------------------------------|
+| `401 Unauthorized` | The `Authorization` header is missing, the token is malformed, or the token has expired (tokens expire after 1 hour). |
+
+<Warning>
+  Every request to `/auth/profile` must include a valid token. Tokens expire after 1 hour. If your token has expired, log in again via [`POST /auth/login`](/authentication/login) to obtain a new one.
+</Warning>

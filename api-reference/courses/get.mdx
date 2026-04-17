@@ -1,0 +1,85 @@
+---
+title: "GET /course/:id — retrieve a course"
+description: "Fetches a single course by its MongoDB ObjectId. No authentication required. Returns the course object or a 404 if no match is found."
+---
+
+Use this endpoint to fetch the details of a specific course by its ID. You do not need to authenticate to call it. If no course matches the provided ID, the API returns a `404` error.
+
+## Endpoint
+
+| Field | Value |
+|-------|-------|
+| Method | `GET` |
+| Path | `/course/:id` |
+| Auth | None required |
+
+## Path parameters
+
+<ParamField path="id" type="string" required>
+  The MongoDB ObjectId of the course you want to retrieve.
+</ParamField>
+
+## Example request
+
+```bash
+curl --request GET \
+  --url https://your-api.example.com/course/664f1a2b3c4d5e6f7a8b9c0d
+```
+
+## Response fields
+
+<ResponseField name="message" type="string">
+  Human-readable result message. Value: `"Course retrieved successfully"`.
+</ResponseField>
+
+<ResponseField name="status" type="string">
+  Request status indicator. Value: `"ok"`.
+</ResponseField>
+
+<ResponseField name="data" type="object">
+  The matching course object.
+
+  <Expandable title="Course object properties">
+    <ResponseField name="_id" type="string">
+      MongoDB ObjectId uniquely identifying the course.
+    </ResponseField>
+    <ResponseField name="name" type="string">
+      Title of the course.
+    </ResponseField>
+    <ResponseField name="description" type="string">
+      Full description of the course content.
+    </ResponseField>
+    <ResponseField name="level" type="string">
+      Difficulty or skill level (e.g., `beginner`, `intermediate`, `advanced`).
+    </ResponseField>
+    <ResponseField name="price" type="number">
+      Price of the course.
+    </ResponseField>
+    <ResponseField name="__v" type="number">
+      Mongoose internal version key.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Example response
+
+```json
+{
+  "message": "Course retrieved successfully",
+  "status": "ok",
+  "data": {
+    "_id": "664f1a2b3c4d5e6f7a8b9c0d",
+    "name": "Introduction to TypeScript",
+    "description": "Learn the fundamentals of TypeScript from scratch.",
+    "level": "beginner",
+    "price": 49.99,
+    "__v": 0
+  }
+}
+```
+
+## Errors
+
+| Status | Description |
+|--------|-------------|
+| `404`  | No course was found with the provided ID. |

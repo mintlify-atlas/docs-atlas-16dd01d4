@@ -1,0 +1,84 @@
+---
+title: "POST /auth/login"
+description: "Authenticate with email and password. Returns a JWT access token and user data. Use the token in the Authorization header for protected routes."
+---
+
+Use this endpoint to authenticate an existing user. You submit an email and password, and the server verifies the credentials against the database. On success, it returns a signed JWT access token and the user object. Store the token and include it in the `Authorization` header when calling protected routes. No authentication is required to call this endpoint.
+
+## Endpoint
+
+| Field | Value |
+|-------|-------|
+| Method | `POST` |
+| Path | `/auth/login` |
+| Auth | None required |
+
+## Request body
+
+<ParamField body="email" type="string" required>
+  The registered email address for the account.
+</ParamField>
+
+<ParamField body="password" type="string" required>
+  The account password. The server compares this against the stored bcrypt hash.
+</ParamField>
+
+## Example request
+
+```bash
+curl --request POST \
+  --url https://your-api-host/auth/login \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "email": "jane.doe@example.com",
+    "password": "securepassword123"
+  }'
+```
+
+## Response
+
+A successful login returns HTTP `200` with the following body:
+
+<ResponseField name="message" type="string">
+  A human-readable confirmation. Value: `"Login successful"`.
+</ResponseField>
+
+<ResponseField name="status" type="string">
+  Request status indicator. Value: `"ok"`.
+</ResponseField>
+
+<ResponseField name="access_token" type="string">
+  A signed JWT Bearer token. Include this in the `Authorization` header for protected routes.
+</ResponseField>
+
+<ResponseField name="data" type="object">
+  The authenticated user object.
+  <Expandable title="properties">
+    <ResponseField name="_id" type="string">
+      The unique MongoDB document ID for the user.
+    </ResponseField>
+    <ResponseField name="fname" type="string">
+      The user's first name.
+    </ResponseField>
+    <ResponseField name="lname" type="string">
+      The user's last name.
+    </ResponseField>
+    <ResponseField name="email" type="string">
+      The user's email address.
+    </ResponseField>
+    <ResponseField name="role" type="string">
+      The user's assigned role (e.g. `"student"`).
+    </ResponseField>
+    <ResponseField name="__v" type="number">
+      Mongoose internal version key.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Error responses
+
+| Status | Cause |
+|--------|-------|
+| `400 Bad Request` | One or more request body fields failed validation (e.g. missing or invalid email). |
+| `401 Unauthorized` | The user was not found, or the provided password does not match the stored credentials. |
+| `500 Internal Server Error` | An unexpected error occurred during login. |

@@ -1,0 +1,92 @@
+---
+title: "DELETE /course/:id — delete a course"
+description: "Permanently deletes a course by ID. Requires admin JWT authentication. Returns the deleted course data. This action cannot be undone."
+---
+
+Use this endpoint to permanently remove a course from the catalog. You must include a valid admin JWT in the `Authorization` header. The API returns the deleted course object in the response so you can confirm exactly what was removed.
+
+<Warning>
+  Deletion is permanent and cannot be undone. Once you delete a course, all associated data is lost and the action cannot be reversed.
+</Warning>
+
+## Endpoint
+
+| Field | Value |
+|-------|-------|
+| Method | `DELETE` |
+| Path | `/course/:id` |
+| Auth | Bearer token required, role: `admin` |
+
+## Path parameters
+
+<ParamField path="id" type="string" required>
+  The MongoDB ObjectId of the course you want to delete.
+</ParamField>
+
+## Example request
+
+```bash
+curl --request DELETE \
+  --url https://your-api.example.com/course/664f1a2b3c4d5e6f7a8b9c0d \
+  --header 'Authorization: Bearer <your-admin-token>'
+```
+
+## Response fields
+
+<ResponseField name="message" type="string">
+  Human-readable result message. Value: `"Course deleted successfully"`.
+</ResponseField>
+
+<ResponseField name="status" type="string">
+  Request status indicator. Value: `"ok"`.
+</ResponseField>
+
+<ResponseField name="data" type="object">
+  The course object as it existed before deletion.
+
+  <Expandable title="Course object properties">
+    <ResponseField name="_id" type="string">
+      MongoDB ObjectId of the deleted course.
+    </ResponseField>
+    <ResponseField name="name" type="string">
+      Title of the deleted course.
+    </ResponseField>
+    <ResponseField name="description" type="string">
+      Description of the deleted course.
+    </ResponseField>
+    <ResponseField name="level" type="string">
+      Difficulty or skill level of the deleted course.
+    </ResponseField>
+    <ResponseField name="price" type="number">
+      Price of the deleted course.
+    </ResponseField>
+    <ResponseField name="__v" type="number">
+      Mongoose internal version key.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Example response
+
+```json
+{
+  "message": "Course deleted successfully",
+  "status": "ok",
+  "data": {
+    "_id": "664f1a2b3c4d5e6f7a8b9c0d",
+    "name": "Introduction to TypeScript",
+    "description": "Learn the fundamentals of TypeScript from scratch.",
+    "level": "beginner",
+    "price": 49.99,
+    "__v": 0
+  }
+}
+```
+
+## Errors
+
+| Status | Description |
+|--------|-------------|
+| `401`  | No token provided or the token is invalid. |
+| `403`  | The authenticated user does not have the `admin` role. |
+| `404`  | No course was found with the provided ID. |

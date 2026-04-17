@@ -1,0 +1,58 @@
+---
+title: "Delete a course"
+description: "DELETE /course/:id permanently removes a course from the catalog. Requires an admin JWT token. Returns the deleted course object on success."
+---
+
+Send a `DELETE` request to `/course/:id` to permanently remove a course from the catalog. The response includes the course document as it existed before deletion.
+
+<Warning>
+  Deleting a course is irreversible. Once removed, the course and all its data cannot be recovered through the API. Make sure you are targeting the correct course before sending the request.
+</Warning>
+
+<Note>
+  This endpoint requires an admin JWT token. Only users with the `admin` role can delete courses.
+</Note>
+
+## Path parameter
+
+<ParamField path="id" type="string" required>
+  The MongoDB ObjectId of the course to delete.
+</ParamField>
+
+## Example request
+
+```bash
+curl --request DELETE \
+  --url https://your-api.example.com/course/664f1a2b3c4d5e6f7a8b9c0d \
+  --header 'Authorization: Bearer <your-admin-jwt>'
+```
+
+## Response
+
+```json
+{
+  "message": "Course deleted successfully",
+  "status": "ok",
+  "data": {
+    "_id": "664f1a2b3c4d5e6f7a8b9c0d",
+    "name": "Introduction to TypeScript",
+    "description": "Learn the fundamentals of TypeScript from scratch.",
+    "level": "beginner",
+    "price": 29
+  }
+}
+```
+
+| Field     | Type   | Description                                               |
+| --------- | ------ | --------------------------------------------------------- |
+| `message` | string | `"Course deleted successfully"`                           |
+| `status`  | string | `"ok"` on success.                                        |
+| `data`    | object | The course document as it existed before being deleted.   |
+
+## Errors
+
+| Status | Description                                                    |
+| ------ | -------------------------------------------------------------- |
+| `401`  | No JWT token provided or the token is invalid.                 |
+| `403`  | The authenticated user does not have the `admin` role.         |
+| `404`  | No course with the provided ID exists in the catalog.          |

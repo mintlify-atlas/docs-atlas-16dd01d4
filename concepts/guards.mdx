@@ -1,0 +1,80 @@
+---
+title: "Authentication and authorization guards"
+description: "Nest LMS API uses two guards: AuthGuard validates JWT tokens and RolesGuard enforces role-based access. Learn how they work and when they apply."
+---
+
+Nest LMS API protects its endpoints using two NestJS guards that run in sequence before a request reaches its handler. `AuthGuard` confirms that the caller holds a valid JWT token. `RolesGuard` then checks that the caller's role satisfies the requirement declared on the route. Understanding how these guards work helps you predict which requests succeed and which return an error.
+
+## AuthGuard
+
+`AuthGuard` validates the Bearer token from the `Authorization` header on every protected request.
+
+**What it does:**
+
+1. Reads the `Authorization` header and extracts the token after the `Bearer` prefix.
+2. Calls `jwtService.verifyAsync(token)` to validate the signature using the secret configured in `JwtModule`.
+3. If the token is valid, assigns the decoded payload to `request.user` so that downstream handlers and guards can read it.
+4. If the header is missing, malformed, or the token is invalid, throws `UnauthorizedException` immediately.
+
+**Where it is applied:**
+
+| Endpoint | Guard applied |
+|---|---|
+| `GET /auth/profile` | `AuthGuard` |
+| `POST /course` | `AuthGuard`, `RolesGuard` |
+| `PATCH /course/:id` | `AuthGuard`, `RolesGuard` |
+| `DELETE /course/:id` | `AuthGuard`, `RolesGuard` |
+
+**On failure:** returns `401 Unauthorized`.
+
+## RolesGuard
+
+`RolesGuard` enforces role-based access control. It reads the roles required for a route — declared with the `@Roles` decorator — and compares them against the `role` field in the JWT payload that `AuthGuard` already attached to `request.user`.
+
+**What it does:**
+
+1. Uses NestJS's `Reflector` to read the `roles` metadata set by `@Roles` on the handler or controller.
+2. If no roles metadata is present, the guard passes the request through.
+3. If roles are required, checks whether `request.user.role` matches any of them.
+4. Returns `false` (which NestJS translates to `403 Forbidden`) if the user's role is not in the required list.
+
+**Always paired with `AuthGuard`:** `RolesGuard` depends on `request.user` being populated, so you must apply `AuthGuard` first whenever you use `RolesGuard`.
+
+## How guards are used on an endpoint
+
+The following example from `CourseController` shows the full guard and decorator pattern for an admin-only route:
+
+```typescript
+@Post()
+@UseGuards(AuthGuard, RolesGuard)
+@Roles(UserRole.ADMIN)
+async create(@Body() createCourseDto: CreateCourseDto) {
+  const createdCourse = await this.courseService.create(createCourseDto);
+  return {
+    message: 'Course created successfully',
+    status: 'ok',
+    data: createdCourse,
+  };
+}
+```
+
+The `@UseGuards(AuthGuard, RolesGuard)` decorator applies both guards in order. `@Roles(UserRole.ADMIN)` sets the metadata that `RolesGuard` reads. A request to this endpoint must carry a valid JWT token **and** belong to a user with the `admin` role.
+
+The `@Roles` decorator is a thin wrapper around NestJS's `SetMetadata`:
+
+```typescript
+export const ROLES_KEY = 'roles';
+export const Roles = (...roles: UserRole[]) => SetMetadata(ROLES_KEY, roles);
+```
+
+## Error behavior
+
+| Situation | Guard that rejects | HTTP status |
+|---|---|---|
+| Missing or malformed `Authorization` header | `AuthGuard` | `401 Unauthorized` |
+| Token signature invalid or expired | `AuthGuard` | `401 Unauthorized` |
+| Valid token, but role does not match | `RolesGuard` | `403 Forbidden` |
+
+<Warning>
+Apply `AuthGuard` before `RolesGuard` in every `@UseGuards` call. If `AuthGuard` is omitted, `request.user` will be `undefined` and `RolesGuard` will behave unpredictably.
+</Warning>

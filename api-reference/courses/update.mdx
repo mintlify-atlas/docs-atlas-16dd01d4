@@ -1,0 +1,113 @@
+---
+title: "PATCH /course/:id — update a course"
+description: "Partially updates a course by ID. Requires admin JWT authentication. Only include the fields you want to change in the request body."
+---
+
+Use this endpoint to modify one or more fields of an existing course. You must include a valid admin JWT in the `Authorization` header. All request body fields are optional — include only the fields you want to update. The API returns the full updated course object after applying the changes.
+
+## Endpoint
+
+| Field | Value |
+|-------|-------|
+| Method | `PATCH` |
+| Path | `/course/:id` |
+| Auth | Bearer token required, role: `admin` |
+
+## Path parameters
+
+<ParamField path="id" type="string" required>
+  The MongoDB ObjectId of the course you want to update.
+</ParamField>
+
+## Request body
+
+All fields are optional. Include only the fields you want to change.
+
+<ParamField body="name" type="string">
+  New title for the course. Must be unique across the catalog if provided.
+</ParamField>
+
+<ParamField body="description" type="string">
+  Updated description of the course content.
+</ParamField>
+
+<ParamField body="level" type="string">
+  Updated difficulty or skill level (e.g., `beginner`, `intermediate`, `advanced`).
+</ParamField>
+
+<ParamField body="price" type="number">
+  Updated price of the course.
+</ParamField>
+
+## Example request
+
+```bash
+curl --request PATCH \
+  --url https://your-api.example.com/course/664f1a2b3c4d5e6f7a8b9c0d \
+  --header 'Authorization: Bearer <your-admin-token>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "price": 59.99
+  }'
+```
+
+## Response fields
+
+<ResponseField name="message" type="string">
+  Human-readable result message. Value: `"Course updated successfully"`.
+</ResponseField>
+
+<ResponseField name="status" type="string">
+  Request status indicator. Value: `"ok"`.
+</ResponseField>
+
+<ResponseField name="data" type="object">
+  The full course object reflecting all changes.
+
+  <Expandable title="Course object properties">
+    <ResponseField name="_id" type="string">
+      MongoDB ObjectId of the course.
+    </ResponseField>
+    <ResponseField name="name" type="string">
+      Title of the course.
+    </ResponseField>
+    <ResponseField name="description" type="string">
+      Full description of the course content.
+    </ResponseField>
+    <ResponseField name="level" type="string">
+      Difficulty or skill level of the course.
+    </ResponseField>
+    <ResponseField name="price" type="number">
+      Price of the course.
+    </ResponseField>
+    <ResponseField name="__v" type="number">
+      Mongoose internal version key.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Example response
+
+```json
+{
+  "message": "Course updated successfully",
+  "status": "ok",
+  "data": {
+    "_id": "664f1a2b3c4d5e6f7a8b9c0d",
+    "name": "Introduction to TypeScript",
+    "description": "Learn the fundamentals of TypeScript from scratch.",
+    "level": "beginner",
+    "price": 59.99,
+    "__v": 0
+  }
+}
+```
+
+## Errors
+
+| Status | Description |
+|--------|-------------|
+| `400`  | A provided field failed validation (e.g., `price` is not a number). |
+| `401`  | No token provided or the token is invalid. |
+| `403`  | The authenticated user does not have the `admin` role. |
+| `404`  | No course was found with the provided ID. |

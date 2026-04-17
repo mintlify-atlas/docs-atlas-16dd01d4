@@ -1,0 +1,128 @@
+---
+title: "Error responses and exception handling"
+description: "Nest LMS API uses a global exception filter to return consistent JSON error responses. Learn the error format and common HTTP status codes."
+---
+
+Every error from Nest LMS API returns the same JSON structure, regardless of where in the request lifecycle the failure occurs. A global exception filter intercepts all unhandled exceptions — both NestJS `HttpException` subclasses and unexpected runtime errors — and serializes them into a predictable response body. You can rely on this format across every endpoint.
+
+## How the global exception filter works
+
+`GlobalExceptionFilter` is registered in `main.ts` via `app.useGlobalFilters()` and catches every exception the application throws.
+
+For `HttpException` subclasses (such as `UnauthorizedException`, `NotFoundException`, `ConflictException`), the filter reads the HTTP status and message from the exception itself.
+
+For non-HTTP exceptions (unexpected runtime errors), the filter logs the error stack to the server console and returns `500 Internal Server Error` without leaking internal details to the caller.
+
+When the exception response body contains an array of messages — as produced by NestJS's `ValidationPipe` — the filter joins them into a single comma-separated string.
+
+## Error response format
+
+Every error response is a JSON object with five fields:
+
+```json
+{
+  "statusCode": 400,
+  "message": "name must be a string, name should not be empty",
+  "timestamp": "2024-11-15T10:23:45.123Z",
+  "path": "/course",
+  "method": "POST"
+}
+```
+
+| Field | Type | Description |
+|---|---|---|
+| `statusCode` | `number` | The HTTP status code. |
+| `message` | `string` | A human-readable description of the error. |
+| `timestamp` | `string` | ISO 8601 timestamp of when the error occurred. |
+| `path` | `string` | The request URL path. |
+| `method` | `string` | The HTTP method of the request. |
+
+## Common error codes
+
+### 400 Bad Request
+
+Returned when the request body fails validation. The global `ValidationPipe` is configured with `whitelist: true`, `transform: true`, and `forbidNonWhitelisted: true`, so requests with missing required fields, wrong types, or extra unknown properties are rejected before reaching any handler.
+
+```json
+{
+  "statusCode": 400,
+  "message": "email must be an email",
+  "timestamp": "2024-11-15T10:23:45.123Z",
+  "path": "/auth/register",
+  "method": "POST"
+}
+```
+
+### 401 Unauthorized
+
+Returned when the `Authorization` header is missing, the token is malformed, or the JWT signature is invalid or expired. Applies to all endpoints protected by `AuthGuard`.
+
+```json
+{
+  "statusCode": 401,
+  "message": "Unauthorized",
+  "timestamp": "2024-11-15T10:23:45.123Z",
+  "path": "/auth/profile",
+  "method": "GET"
+}
+```
+
+### 403 Forbidden
+
+Returned when the token is valid but the user's role does not satisfy the route's `@Roles` requirement. For example, a `student` calling `POST /course` will receive this response.
+
+```json
+{
+  "statusCode": 403,
+  "message": "Forbidden resource",
+  "timestamp": "2024-11-15T10:23:45.123Z",
+  "path": "/course",
+  "method": "POST"
+}
+```
+
+### 404 Not Found
+
+Returned when a requested resource does not exist. For example, calling `GET /course/:id` or `PATCH /course/:id` with an ID that has no matching document.
+
+```json
+{
+  "statusCode": 404,
+  "message": "Course not found",
+  "timestamp": "2024-11-15T10:23:45.123Z",
+  "path": "/course/64f1a2b3c4d5e6f7a8b9c0d1",
+  "method": "GET"
+}
+```
+
+### 409 Conflict
+
+Returned when a uniqueness constraint is violated. Attempting to register with an email address that already exists produces this response.
+
+```json
+{
+  "statusCode": 409,
+  "message": "User already exists",
+  "timestamp": "2024-11-15T10:23:45.123Z",
+  "path": "/auth/register",
+  "method": "POST"
+}
+```
+
+### 500 Internal Server Error
+
+Returned for unexpected runtime errors. The filter logs the full stack trace server-side but returns a generic message to the caller to avoid leaking implementation details.
+
+```json
+{
+  "statusCode": 500,
+  "message": "Internal server error",
+  "timestamp": "2024-11-15T10:23:45.123Z",
+  "path": "/course",
+  "method": "POST"
+}
+```
+
+<Tip>
+Always check the `message` field first when debugging an error. For validation failures (400), it lists every constraint that failed, separated by commas — which tells you exactly which fields need to be corrected.
+</Tip>

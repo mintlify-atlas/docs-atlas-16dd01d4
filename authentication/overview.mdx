@@ -1,0 +1,82 @@
+---
+title: "Authenticate with Nest LMS API"
+description: "Nest LMS API uses JWT Bearer tokens for authentication. Register or log in to get a token, then include it on every protected request."
+---
+
+Nest LMS API uses JSON Web Tokens (JWT) for authentication. You obtain a token by registering a new account or logging in with existing credentials. Once you have a token, you include it in the `Authorization` header of every request that requires authentication. Tokens are signed on the server and verified by the `AuthGuard` on each protected route.
+
+## How authentication works
+
+<Steps>
+  <Step title="Register or log in">
+    Send a `POST` request to `/auth/register` or `/auth/login` with your credentials. Both endpoints return an `access_token` in the response body.
+  </Step>
+  <Step title="Store your token">
+    Save the `access_token` value from the response. Treat it like a password — do not expose it in client-side code or commit it to source control.
+  </Step>
+  <Step title="Include the token on protected requests">
+    Add an `Authorization` header to every request that requires authentication:
+
+    ```bash
+    Authorization: Bearer <token>
+    ```
+  </Step>
+</Steps>
+
+## Authorization header format
+
+Every protected endpoint expects the token in the following format:
+
+```bash
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+```
+
+<Warning>
+  Omitting the header, sending a malformed token, or using an expired token causes the API to return a `401 Unauthorized` response.
+</Warning>
+
+<Note>
+  Tokens expire after **1 hour** (`3600s`). When a token expires, log in again via `POST /auth/login` to get a fresh one.
+</Note>
+
+## User roles
+
+Every account has a `role` field that controls what actions the user can perform.
+
+| Role      | Value     | Description                                      |
+|-----------|-----------|--------------------------------------------------|
+| `admin`   | `admin`   | Full access to manage courses and users.         |
+| `student` | `student` | Default role assigned at registration. Read and enrollment access. |
+
+<Note>
+  New accounts are assigned the `student` role automatically. Role elevation to `admin` requires direct database access or a separate admin provisioning flow.
+</Note>
+
+## Which endpoints require authentication
+
+The `AuthGuard` validates the JWT on any route decorated with `@UseGuards(AuthGuard)`. Endpoints without this decorator are public.
+
+| Endpoint          | Method   | Auth required | Role required |
+|-------------------|----------|---------------|---------------|
+| `/auth/register`  | POST     | No            | —             |
+| `/auth/login`     | POST     | No            | —             |
+| `/auth/profile`   | GET      | Yes           | Any           |
+| `/course`         | GET      | No            | —             |
+| `/course/:id`     | GET      | No            | —             |
+| `/course`         | POST     | Yes           | `admin`       |
+| `/course/:id`     | PATCH    | Yes           | `admin`       |
+| `/course/:id`     | DELETE   | Yes           | `admin`       |
+
+## Authentication pages
+
+<CardGroup cols={3}>
+  <Card title="Register" icon="user-plus" href="/authentication/register">
+    Create a new user account and receive an access token.
+  </Card>
+  <Card title="Log in" icon="key" href="/authentication/login">
+    Sign in with your email and password to get a token.
+  </Card>
+  <Card title="Profile" icon="circle-user" href="/authentication/profile">
+    Retrieve your account details using your token.
+  </Card>
+</CardGroup>

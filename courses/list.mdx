@@ -1,0 +1,91 @@
+---
+title: "List and retrieve courses"
+description: "Fetch all courses with GET /course or a single course by ID with GET /course/:id. Both endpoints are publicly accessible without authentication."
+---
+
+You can retrieve the full course catalog or look up an individual course without providing any authentication token. Use `GET /course` to list every course, or `GET /course/:id` to fetch a single course by its MongoDB ObjectId.
+
+## List all courses
+
+`GET /course` returns every course in the catalog along with a `meta.total` count.
+
+```bash
+curl --request GET \
+  --url https://your-api.example.com/course
+```
+
+### Response
+
+```json
+{
+  "message": "Courses retrieved successfully",
+  "status": "ok",
+  "data": [
+    {
+      "_id": "664f1a2b3c4d5e6f7a8b9c0d",
+      "name": "Introduction to TypeScript",
+      "description": "Learn the fundamentals of TypeScript from scratch.",
+      "level": "beginner",
+      "price": 29
+    },
+    {
+      "_id": "664f1a2b3c4d5e6f7a8b9c0e",
+      "name": "Advanced NestJS",
+      "description": "Deep dive into NestJS architecture and patterns.",
+      "level": "advanced",
+      "price": 79
+    }
+  ],
+  "meta": {
+    "total": 2
+  }
+}
+```
+
+| Field        | Type             | Description                                      |
+| ------------ | ---------------- | ------------------------------------------------ |
+| `message`    | string           | Human-readable result message.                   |
+| `status`     | string           | `"ok"` on success.                               |
+| `data`       | array of objects | All courses in the catalog.                      |
+| `meta.total` | number           | Total number of courses returned.                |
+
+## Get a single course
+
+`GET /course/:id` retrieves one course by its MongoDB ObjectId. Replace `:id` with the 24-character hex string.
+
+<ParamField path="id" type="string" required>
+  The MongoDB ObjectId of the course to retrieve.
+</ParamField>
+
+```bash
+curl --request GET \
+  --url https://your-api.example.com/course/664f1a2b3c4d5e6f7a8b9c0d
+```
+
+### Response
+
+```json
+{
+  "message": "Course retrieved successfully",
+  "status": "ok",
+  "data": {
+    "_id": "664f1a2b3c4d5e6f7a8b9c0d",
+    "name": "Introduction to TypeScript",
+    "description": "Learn the fundamentals of TypeScript from scratch.",
+    "level": "beginner",
+    "price": 29
+  }
+}
+```
+
+| Field     | Type   | Description                        |
+| --------- | ------ | ---------------------------------- |
+| `message` | string | Human-readable result message.     |
+| `status`  | string | `"ok"` on success.                 |
+| `data`    | object | The matching course document.      |
+
+### Errors
+
+| Status | Description                                           |
+| ------ | ----------------------------------------------------- |
+| `404`  | No course with the provided ID exists in the catalog. |

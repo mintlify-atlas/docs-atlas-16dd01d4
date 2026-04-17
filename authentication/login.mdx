@@ -1,0 +1,83 @@
+---
+title: "Log in and retrieve your access token"
+description: "Sign in to Nest LMS API with POST /auth/login. Provide your registered email and password to receive a JWT Bearer token valid for 1 hour."
+---
+
+If you already have an account, send a `POST` request to `/auth/login` with your email and password. The API verifies your credentials and returns a signed JWT access token. Include this token in the `Authorization` header of every subsequent request that requires authentication.
+
+## Request
+
+```bash
+POST /auth/login
+Content-Type: application/json
+```
+
+### Body parameters
+
+<ParamField body="email" type="string" required>
+  The email address associated with your account.
+</ParamField>
+
+<ParamField body="password" type="string" required>
+  Your account password.
+</ParamField>
+
+## Example
+
+```bash
+curl --request POST \
+  --url https://your-api-host/auth/login \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "email": "ada@example.com",
+    "password": "s3cur3P@ssword"
+  }'
+```
+
+## Response
+
+A successful login returns HTTP `200` with the following body:
+
+```json
+{
+  "message": "Login successful",
+  "status": "ok",
+  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "data": {
+    "_id": "664f1a2b3c4d5e6f7a8b9c0d",
+    "fname": "Ada",
+    "lname": "Lovelace",
+    "email": "ada@example.com",
+    "role": "student",
+    "__v": 0
+  }
+}
+```
+
+### Response fields
+
+| Field          | Type   | Description                                              |
+|----------------|--------|----------------------------------------------------------|
+| `message`      | string | Human-readable confirmation message.                     |
+| `status`       | string | Always `"ok"` on success.                                |
+| `access_token` | string | Signed JWT to use in the `Authorization` header.         |
+| `data._id`     | string | MongoDB document ID for the user.                        |
+| `data.fname`   | string | User's first name.                                       |
+| `data.lname`   | string | User's last name.                                        |
+| `data.email`   | string | User's email address.                                    |
+| `data.role`    | string | User's role: `admin` or `student`.                       |
+
+<Tip>
+  Store the `access_token` securely (for example, in an HTTP-only cookie or server-side session). Avoid storing it in `localStorage` in browser environments. Tokens expire after 1 hour — call this endpoint again when you receive a `401` response.
+</Tip>
+
+## Errors
+
+| Status | Reason                                                                 |
+|--------|------------------------------------------------------------------------|
+| `401 Unauthorized` | No account exists for the provided email, or the password does not match. |
+| `400 Bad Request`  | One or more required fields are missing or `email` is not a valid email format. |
+
+<Warning>
+  Both "user not found" and "invalid password" return `401 Unauthorized`. The API intentionally does not distinguish between the two cases to avoid account enumeration.
+</Warning>

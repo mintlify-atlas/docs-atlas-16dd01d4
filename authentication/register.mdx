@@ -1,0 +1,93 @@
+---
+title: "Register a new user account"
+description: "Create a user account with POST /auth/register. Provide first name, last name, email, and password. Returns a JWT access token on success."
+---
+
+To create an account, send a `POST` request to `/auth/register` with your name, email address, and password. If the email is not already in use, the API creates the account, signs a JWT, and returns the token alongside your new user record. You can use the token immediately to make authenticated requests.
+
+## Request
+
+```bash
+POST /auth/register
+Content-Type: application/json
+```
+
+### Body parameters
+
+<ParamField body="fname" type="string" required>
+  The user's first name.
+</ParamField>
+
+<ParamField body="lname" type="string" required>
+  The user's last name.
+</ParamField>
+
+<ParamField body="email" type="string" required>
+  A valid email address. Must be unique across all accounts.
+</ParamField>
+
+<ParamField body="password" type="string" required>
+  The account password. The API stores a bcrypt hash — your plaintext password is never persisted.
+</ParamField>
+
+## Example
+
+```bash
+curl --request POST \
+  --url https://your-api-host/auth/register \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "fname": "Ada",
+    "lname": "Lovelace",
+    "email": "ada@example.com",
+    "password": "s3cur3P@ssword"
+  }'
+```
+
+## Response
+
+A successful registration returns HTTP `201` with the following body:
+
+```json
+{
+  "message": "User registered successfully",
+  "status": "ok",
+  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "data": {
+    "_id": "664f1a2b3c4d5e6f7a8b9c0d",
+    "fname": "Ada",
+    "lname": "Lovelace",
+    "email": "ada@example.com",
+    "role": "student",
+    "__v": 0
+  }
+}
+```
+
+<Note>
+  The `role` field defaults to `student` for all new accounts. You cannot set a different role during registration.
+</Note>
+
+### Response fields
+
+| Field          | Type   | Description                                              |
+|----------------|--------|----------------------------------------------------------|
+| `message`      | string | Human-readable confirmation message.                     |
+| `status`       | string | Always `"ok"` on success.                                |
+| `access_token` | string | Signed JWT to use in the `Authorization` header.         |
+| `data._id`     | string | MongoDB document ID for the new user.                    |
+| `data.fname`   | string | First name as provided.                                  |
+| `data.lname`   | string | Last name as provided.                                   |
+| `data.email`   | string | Email address as provided.                               |
+| `data.role`    | string | Assigned role — always `student` on registration.        |
+
+## Errors
+
+| Status | Reason                                                                 |
+|--------|------------------------------------------------------------------------|
+| `409 Conflict` | An account with the provided email address already exists. Choose a different email or [log in](/authentication/login) instead. |
+| `400 Bad Request` | One or more required fields are missing or not valid (for example, `email` is not a valid email format). |
+
+<Warning>
+  Attempting to register with an email that is already taken returns a `409 Conflict` error. Each email address can only be associated with one account.
+</Warning>

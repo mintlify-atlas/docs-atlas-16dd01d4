@@ -1,0 +1,52 @@
+---
+title: "Nest LMS API: RESTful LMS for NestJS and MongoDB"
+description: "Nest LMS API is a learning management system backend built with NestJS, MongoDB, and JWT auth. Manage courses and users via REST endpoints."
+---
+
+Nest LMS API is a RESTful learning management system backend built with NestJS and MongoDB. It gives you a production-ready API for registering users, authenticating with JSON Web Tokens, and managing courses — all through clean REST endpoints validated by class-validator and protected by guard-based role enforcement.
+
+## Key features
+
+<CardGroup cols={2}>
+  <Card title="JWT authentication" icon="lock">
+    Register and log in users with bcrypt-hashed passwords. Every protected route requires a Bearer token issued at login.
+  </Card>
+  <Card title="Course management" icon="book-open">
+    Create, read, update, and delete courses through a dedicated Course module with Mongoose schemas and full DTO validation.
+  </Card>
+  <Card title="Request validation" icon="shield-check">
+    NestJS `ValidationPipe` enforces DTO rules on every incoming request, strips unknown fields, and transforms payloads automatically.
+  </Card>
+  <Card title="Global error handling" icon="triangle-alert">
+    A `GlobalExceptionFilter` catches all unhandled exceptions and returns consistent, structured error responses.
+  </Card>
+  <Card title="Role-based access" icon="users">
+    Guards and a custom `@Roles` decorator let you restrict endpoints by user role without scattering authorization logic across controllers.
+  </Card>
+  <Card title="Environment-based config" icon="sliders">
+    All secrets and connection strings are loaded from environment variables via `@nestjs/config`, keeping credentials out of source code.
+  </Card>
+</CardGroup>
+
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| Framework | NestJS 11 |
+| Runtime | Node.js with TypeScript 5 |
+| Database | MongoDB via Mongoose 9 |
+| Authentication | `@nestjs/jwt` with bcrypt password hashing |
+| Validation | class-validator and class-transformer |
+| Package manager | pnpm |
+
+## Architecture overview
+
+The application is organized into three feature modules, each responsible for a distinct domain:
+
+**AuthModule** handles user registration, login, JWT issuance, and the `GET /auth/profile` endpoint. It owns the `AuthGuard` that validates Bearer tokens and the `RolesGuard` that enforces role restrictions.
+
+**UserModule** manages the `User` Mongoose schema and the `UserService` used by other modules to look up accounts by ID or email.
+
+**CourseModule** exposes CRUD endpoints for courses. Controllers in this module rely on `AuthGuard` to ensure only authenticated users can modify course data.
+
+All three modules are wired together in `AppModule`, which also configures the global `ConfigModule` for environment variables and the async `MongooseModule` connection using the `MONGODB_URL` environment variable.

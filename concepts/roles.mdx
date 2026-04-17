@@ -1,0 +1,65 @@
+---
+title: "User roles and permissions"
+description: "Nest LMS API uses two roles — admin and student — to control access. Admins can manage courses; students can view them and access their profile."
+---
+
+Nest LMS API controls access through a simple two-role system. Every registered user is assigned a role that determines which endpoints they can call. Roles are stored on the user document in MongoDB and embedded directly into the JWT payload, so the API can enforce permissions on every request without an extra database lookup.
+
+## The two roles
+
+The `UserRole` enum defines both roles available in the system:
+
+```typescript
+export enum UserRole {
+  ADMIN = 'admin',
+  STUDENT = 'student',
+}
+```
+
+**`student`** is the default role. Every new account created through `POST /auth/register` receives the `student` role automatically — no extra step is required.
+
+**`admin`** grants full course management access. There is no promotion endpoint, so you must set the role directly in the database (see the note below).
+
+## Permissions by role
+
+| Endpoint | Method | `student` | `admin` |
+|---|---|---|---|
+| `POST /auth/register` | Register | ✓ | ✓ |
+| `POST /auth/login` | Log in | ✓ | ✓ |
+| `GET /auth/profile` | View own profile | ✓ | ✓ |
+| `GET /course` | List all courses | ✓ | ✓ |
+| `GET /course/:id` | Get one course | ✓ | ✓ |
+| `POST /course` | Create a course | — | ✓ |
+| `PATCH /course/:id` | Update a course | — | ✓ |
+| `DELETE /course/:id` | Delete a course | — | ✓ |
+
+## How roles travel in the JWT
+
+When you register or log in, the API signs a JWT token that carries three claims:
+
+```json
+{
+  "email": "user@example.com",
+  "sub": "64f1a2b3c4d5e6f7a8b9c0d1",
+  "role": "student"
+}
+```
+
+- `email` — the user's email address
+- `sub` — the MongoDB `_id` of the user document
+- `role` — the user's current role (`"admin"` or `"student"`)
+
+`AuthGuard` verifies the token and attaches this payload to `request.user`. `RolesGuard` then reads `request.user.role` to check whether the caller has the required role for the endpoint.
+
+<Note>
+There is no endpoint to promote a user to `admin`. To grant admin access, update the user's `role` field directly in MongoDB:
+
+```javascript
+db.users.updateOne(
+  { email: "user@example.com" },
+  { $set: { role: "admin" } }
+)
+```
+
+After the update, the user must log in again to receive a new token that reflects the `admin` role.
+</Note>

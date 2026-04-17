@@ -1,0 +1,92 @@
+---
+title: "GET /course — list all courses"
+description: "Returns an array of all courses in the catalog. No authentication required. Response includes a meta.total field with the total count."
+---
+
+Use this endpoint to retrieve the full list of courses available in the catalog. You do not need to authenticate to call it. The response wraps the course array in a `data` field and includes a `meta.total` count so you can display pagination or summary information without a separate count request.
+
+## Endpoint
+
+| Field | Value |
+|-------|-------|
+| Method | `GET` |
+| Path | `/course` |
+| Auth | None required |
+
+## Request parameters
+
+This endpoint accepts no query parameters, path parameters, or request body.
+
+## Example request
+
+```bash
+curl --request GET \
+  --url https://your-api.example.com/course
+```
+
+## Response fields
+
+<ResponseField name="message" type="string">
+  Human-readable result message. Value: `"Courses retrieved successfully"`.
+</ResponseField>
+
+<ResponseField name="status" type="string">
+  Request status indicator. Value: `"ok"`.
+</ResponseField>
+
+<ResponseField name="data" type="object[]">
+  Array of course objects.
+
+  <Expandable title="Course object properties">
+    <ResponseField name="_id" type="string">
+      MongoDB ObjectId uniquely identifying the course.
+    </ResponseField>
+    <ResponseField name="name" type="string">
+      Title of the course. Unique across the catalog.
+    </ResponseField>
+    <ResponseField name="description" type="string">
+      Full description of the course content.
+    </ResponseField>
+    <ResponseField name="level" type="string">
+      Difficulty or skill level (e.g., `beginner`, `intermediate`, `advanced`).
+    </ResponseField>
+    <ResponseField name="price" type="number">
+      Price of the course.
+    </ResponseField>
+    <ResponseField name="__v" type="number">
+      Mongoose internal version key.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="meta" type="object">
+  Metadata about the result set.
+
+  <Expandable title="Meta properties">
+    <ResponseField name="meta.total" type="number">
+      Total number of courses returned in this response.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Example response
+
+```json
+{
+  "message": "Courses retrieved successfully",
+  "status": "ok",
+  "data": [
+    {
+      "_id": "664f1a2b3c4d5e6f7a8b9c0d",
+      "name": "Introduction to TypeScript",
+      "description": "Learn the fundamentals of TypeScript from scratch.",
+      "level": "beginner",
+      "price": 49.99,
+      "__v": 0
+    }
+  ],
+  "meta": {
+    "total": 1
+  }
+}
+```

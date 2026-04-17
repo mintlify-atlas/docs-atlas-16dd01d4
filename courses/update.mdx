@@ -1,0 +1,81 @@
+---
+title: "Update an existing course"
+description: "PATCH /course/:id updates one or more fields of a course. Requires admin authentication. Only the fields you send will be updated."
+---
+
+Send a `PATCH` request to `/course/:id` to modify an existing course. You only need to include the fields you want to change — any fields you omit remain unchanged. This partial-update behavior comes from `UpdateCourseDto`, which extends `PartialType(CreateCourseDto)`.
+
+<Note>
+  This endpoint requires an admin JWT token. Only users with the `admin` role can update courses.
+</Note>
+
+## Path parameter
+
+<ParamField path="id" type="string" required>
+  The MongoDB ObjectId of the course to update.
+</ParamField>
+
+## Request body
+
+All body fields are optional. Include only the fields you want to update.
+
+<ParamField body="name" type="string">
+  New display name for the course. Must remain unique across all courses.
+</ParamField>
+
+<ParamField body="description" type="string">
+  Updated description of the course content.
+</ParamField>
+
+<ParamField body="level" type="string">
+  Updated difficulty or skill level (e.g., `beginner`, `intermediate`, `advanced`).
+</ParamField>
+
+<ParamField body="price" type="number">
+  Updated price in your base currency unit.
+</ParamField>
+
+## Example request
+
+The following example updates only the `price` and `level` fields, leaving `name` and `description` unchanged.
+
+```bash
+curl --request PATCH \
+  --url https://your-api.example.com/course/664f1a2b3c4d5e6f7a8b9c0d \
+  --header 'Authorization: Bearer <your-admin-jwt>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "level": "intermediate",
+    "price": 49
+  }'
+```
+
+## Response
+
+```json
+{
+  "message": "Course updated successfully",
+  "status": "ok",
+  "data": {
+    "_id": "664f1a2b3c4d5e6f7a8b9c0d",
+    "name": "Introduction to TypeScript",
+    "description": "Learn the fundamentals of TypeScript from scratch.",
+    "level": "intermediate",
+    "price": 49
+  }
+}
+```
+
+| Field     | Type   | Description                                  |
+| --------- | ------ | -------------------------------------------- |
+| `message` | string | `"Course updated successfully"`              |
+| `status`  | string | `"ok"` on success.                           |
+| `data`    | object | The full course document after the update.   |
+
+## Errors
+
+| Status | Description                                                    |
+| ------ | -------------------------------------------------------------- |
+| `401`  | No JWT token provided or the token is invalid.                 |
+| `403`  | The authenticated user does not have the `admin` role.         |
+| `404`  | No course with the provided ID exists in the catalog.          |

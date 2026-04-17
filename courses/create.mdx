@@ -1,0 +1,73 @@
+---
+title: "Create a new course"
+description: "POST /course creates a new course. Requires an admin JWT token. Provide name, description, level, and price to add a course to the catalog."
+---
+
+Send a `POST` request to `/course` to add a new course to the catalog. You must supply all four fields: `name`, `description`, `level`, and `price`. Course names are unique — attempting to create a course with a name that already exists returns a `409` error.
+
+<Warning>
+  This endpoint requires an admin JWT token. Requests without a valid token or from non-admin accounts will be rejected with a `401` or `403` response.
+</Warning>
+
+## Request body
+
+<ParamField body="name" type="string" required>
+  Display name of the course. Must be unique across all courses in the catalog.
+</ParamField>
+
+<ParamField body="description" type="string" required>
+  Full description of the course content and what learners will gain.
+</ParamField>
+
+<ParamField body="level" type="string" required>
+  Difficulty or skill level of the course. Common values are `beginner`, `intermediate`, and `advanced`.
+</ParamField>
+
+<ParamField body="price" type="number" required>
+  Price of the course in your base currency unit. Must be a valid number.
+</ParamField>
+
+## Example request
+
+```bash
+curl --request POST \
+  --url https://your-api.example.com/course \
+  --header 'Authorization: Bearer <your-admin-jwt>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "name": "Introduction to TypeScript",
+    "description": "Learn the fundamentals of TypeScript from scratch.",
+    "level": "beginner",
+    "price": 29
+  }'
+```
+
+## Response
+
+```json
+{
+  "message": "Course created successfully",
+  "status": "ok",
+  "data": {
+    "_id": "664f1a2b3c4d5e6f7a8b9c0d",
+    "name": "Introduction to TypeScript",
+    "description": "Learn the fundamentals of TypeScript from scratch.",
+    "level": "beginner",
+    "price": 29
+  }
+}
+```
+
+| Field     | Type   | Description                            |
+| --------- | ------ | -------------------------------------- |
+| `message` | string | `"Course created successfully"`        |
+| `status`  | string | `"ok"` on success.                     |
+| `data`    | object | The newly created course document.     |
+
+## Errors
+
+| Status | Description                                                                 |
+| ------ | --------------------------------------------------------------------------- |
+| `401`  | No JWT token provided or the token is invalid.                              |
+| `403`  | The authenticated user does not have the `admin` role.                      |
+| `409`  | A course with the same `name` already exists. Choose a different name.      |

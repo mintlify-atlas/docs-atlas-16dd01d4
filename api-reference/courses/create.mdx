@@ -1,0 +1,108 @@
+---
+title: "POST /course — create a course"
+description: "Creates a new course in the catalog. Requires an admin JWT Bearer token. All four fields are required and course names must be unique."
+---
+
+Use this endpoint to add a new course to the catalog. You must include a valid admin JWT in the `Authorization` header. All four body fields are required. The `name` field must be unique — submitting a name that already exists returns a `409` conflict error.
+
+## Endpoint
+
+| Field | Value |
+|-------|-------|
+| Method | `POST` |
+| Path | `/course` |
+| Auth | Bearer token required, role: `admin` |
+
+## Request body
+
+<ParamField body="name" type="string" required>
+  Course title. Must be unique across the entire catalog.
+</ParamField>
+
+<ParamField body="description" type="string" required>
+  Full description of the course content.
+</ParamField>
+
+<ParamField body="level" type="string" required>
+  Difficulty or skill level of the course (e.g., `beginner`, `intermediate`, `advanced`).
+</ParamField>
+
+<ParamField body="price" type="number" required>
+  Price of the course. Must be a numeric value.
+</ParamField>
+
+## Example request
+
+```bash
+curl --request POST \
+  --url https://your-api.example.com/course \
+  --header 'Authorization: Bearer <your-admin-token>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "name": "Introduction to TypeScript",
+    "description": "Learn the fundamentals of TypeScript from scratch.",
+    "level": "beginner",
+    "price": 49.99
+  }'
+```
+
+## Response fields
+
+<ResponseField name="message" type="string">
+  Human-readable result message. Value: `"Course created successfully"`.
+</ResponseField>
+
+<ResponseField name="status" type="string">
+  Request status indicator. Value: `"ok"`.
+</ResponseField>
+
+<ResponseField name="data" type="object">
+  The newly created course object.
+
+  <Expandable title="Course object properties">
+    <ResponseField name="_id" type="string">
+      MongoDB ObjectId assigned to the new course.
+    </ResponseField>
+    <ResponseField name="name" type="string">
+      Title of the course.
+    </ResponseField>
+    <ResponseField name="description" type="string">
+      Full description of the course content.
+    </ResponseField>
+    <ResponseField name="level" type="string">
+      Difficulty or skill level of the course.
+    </ResponseField>
+    <ResponseField name="price" type="number">
+      Price of the course.
+    </ResponseField>
+    <ResponseField name="__v" type="number">
+      Mongoose internal version key.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Example response
+
+```json
+{
+  "message": "Course created successfully",
+  "status": "ok",
+  "data": {
+    "_id": "664f1a2b3c4d5e6f7a8b9c0d",
+    "name": "Introduction to TypeScript",
+    "description": "Learn the fundamentals of TypeScript from scratch.",
+    "level": "beginner",
+    "price": 49.99,
+    "__v": 0
+  }
+}
+```
+
+## Errors
+
+| Status | Description |
+|--------|-------------|
+| `400`  | One or more required fields failed validation. |
+| `401`  | No token provided or the token is invalid. |
+| `403`  | The authenticated user does not have the `admin` role. |
+| `409`  | A course with that name already exists in the catalog. |

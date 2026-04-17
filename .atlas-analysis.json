@@ -1,0 +1,67 @@
+{
+  "projectType": "api-service",
+  "projectName": "Nest LMS API",
+  "projectDescription": "A RESTful Learning Management System API built with NestJS and MongoDB, featuring JWT authentication, role-based access control, and full CRUD operations for courses.",
+  "theme": "luma",
+  "primaryColor": "#de2850",
+  "lightColor": "#e08cac",
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": ["introduction", "quickstart", "configuration"]
+          },
+          {
+            "group": "Authentication",
+            "pages": ["authentication/overview", "authentication/register", "authentication/login", "authentication/profile"]
+          },
+          {
+            "group": "Courses",
+            "pages": ["courses/overview", "courses/create", "courses/list", "courses/update", "courses/delete"]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": ["concepts/roles", "concepts/guards", "concepts/error-handling"]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Auth Endpoints",
+            "pages": ["api-reference/auth/register", "api-reference/auth/login", "api-reference/auth/profile"]
+          },
+          {
+            "group": "Course Endpoints",
+            "pages": ["api-reference/courses/list", "api-reference/courses/get", "api-reference/courses/create", "api-reference/courses/update", "api-reference/courses/delete"]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "JWT-based authentication with Bearer token support",
+    "Role-based access control (Admin and Student roles)",
+    "Full CRUD operations for course management",
+    "MongoDB integration via Mongoose ODM",
+    "Password hashing with bcrypt",
+    "Global validation pipe with class-validator",
+    "Global exception filter for consistent error responses",
+    "Environment-based configuration"
+  ],
+  "publicApiSurface": [
+    "POST /auth/register",
+    "POST /auth/login",
+    "GET /auth/profile",
+    "GET /course",
+    "GET /course/:id",
+    "POST /course",
+    "PATCH /course/:id",
+    "DELETE /course/:id"
+  ]
+}

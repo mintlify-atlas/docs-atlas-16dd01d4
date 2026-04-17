@@ -1,0 +1,40 @@
+---
+title: "Course management in Nest LMS API"
+description: "Manage learning courses through the Nest LMS API. List and view courses publicly, while create, update, and delete require admin access."
+---
+
+The course resource is the central catalog of learning content in the Nest LMS API. Each course has a name, description, difficulty level, and price. You can retrieve courses without authenticating, but creating, modifying, or deleting courses requires an admin JWT token.
+
+## Course fields
+
+| Field         | Type     | Constraints         | Description                                      |
+| ------------- | -------- | ------------------- | ------------------------------------------------ |
+| `name`        | string   | Required, unique    | Display name of the course. Must be unique across all courses. |
+| `description` | string   | Required            | Full description of the course content.          |
+| `level`       | string   | Required            | Difficulty or skill level (e.g., `beginner`, `intermediate`, `advanced`). |
+| `price`       | number   | Required            | Price of the course in your base currency unit.  |
+
+## Access control
+
+| Endpoint              | Method   | Auth required | Role required |
+| --------------------- | -------- | ------------- | ------------- |
+| `/course`             | `GET`    | No            | —             |
+| `/course/:id`         | `GET`    | No            | —             |
+| `/course`             | `POST`   | Yes           | `admin`       |
+| `/course/:id`         | `PATCH`  | Yes           | `admin`       |
+| `/course/:id`         | `DELETE` | Yes           | `admin`       |
+
+<CardGroup cols={2}>
+  <Card title="List courses" icon="list" href="/courses/list">
+    Fetch all courses or retrieve a single course by ID. No authentication needed.
+  </Card>
+  <Card title="Create a course" icon="plus" href="/courses/create">
+    Add a new course to the catalog. Requires an admin JWT token.
+  </Card>
+  <Card title="Update a course" icon="pencil" href="/courses/update">
+    Modify one or more fields on an existing course. Requires an admin JWT token.
+  </Card>
+  <Card title="Delete a course" icon="trash" href="/courses/delete">
+    Permanently remove a course from the catalog. Requires an admin JWT token.
+  </Card>
+</CardGroup>

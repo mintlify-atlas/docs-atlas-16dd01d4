@@ -1,0 +1,93 @@
+---
+title: "POST /auth/register"
+description: "Register a new user account. Accepts first name, last name, email, and password. Returns a JWT access token and the created user object."
+---
+
+Use this endpoint to create a new user account. You submit a name, email, and password, and the server hashes the password with bcrypt, stores the user in the database, and returns a signed JWT access token alongside the created user object. No authentication is required to call this endpoint.
+
+## Endpoint
+
+| Field | Value |
+|-------|-------|
+| Method | `POST` |
+| Path | `/auth/register` |
+| Auth | None required |
+
+## Request body
+
+<ParamField body="fname" type="string" required>
+  The user's first name.
+</ParamField>
+
+<ParamField body="lname" type="string" required>
+  The user's last name.
+</ParamField>
+
+<ParamField body="email" type="string" required>
+  A valid email address. Must be unique — registration fails if the email is already in use.
+</ParamField>
+
+<ParamField body="password" type="string" required>
+  The user's plain text password. The server hashes it with bcrypt before storing it.
+</ParamField>
+
+## Example request
+
+```bash
+curl --request POST \
+  --url https://your-api-host/auth/register \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "fname": "Jane",
+    "lname": "Doe",
+    "email": "jane.doe@example.com",
+    "password": "securepassword123"
+  }'
+```
+
+## Response
+
+A successful registration returns HTTP `201` with the following body:
+
+<ResponseField name="message" type="string">
+  A human-readable confirmation. Value: `"User registered successfully"`.
+</ResponseField>
+
+<ResponseField name="status" type="string">
+  Request status indicator. Value: `"ok"`.
+</ResponseField>
+
+<ResponseField name="access_token" type="string">
+  A signed JWT Bearer token. Include this in the `Authorization` header for protected routes.
+</ResponseField>
+
+<ResponseField name="data" type="object">
+  The created user object.
+  <Expandable title="properties">
+    <ResponseField name="_id" type="string">
+      The unique MongoDB document ID for the user.
+    </ResponseField>
+    <ResponseField name="fname" type="string">
+      The user's first name.
+    </ResponseField>
+    <ResponseField name="lname" type="string">
+      The user's last name.
+    </ResponseField>
+    <ResponseField name="email" type="string">
+      The user's email address.
+    </ResponseField>
+    <ResponseField name="role" type="string">
+      The user's assigned role. Defaults to `"student"` on registration.
+    </ResponseField>
+    <ResponseField name="__v" type="number">
+      Mongoose internal version key.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Error responses
+
+| Status | Cause |
+|--------|-------|
+| `400 Bad Request` | One or more request body fields failed validation (e.g. missing field, invalid email format). |
+| `409 Conflict` | The provided email address is already registered. |

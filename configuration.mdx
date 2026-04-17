@@ -1,0 +1,69 @@
+---
+title: "Configure Nest LMS API environment variables"
+description: "Set up environment variables for Nest LMS API. Configure MONGODB_URL and JWT_SECRET before starting the server. Includes connection string examples."
+---
+
+Nest LMS API reads all runtime configuration from environment variables. You set these in a `.env` file at the project root before starting the server. The application uses `@nestjs/config` with `ConfigModule.forRoot({ isGlobal: true })`, which makes every variable available across all modules without additional imports.
+
+## Environment variables
+
+<ParamField path="MONGODB_URL" type="string" required>
+  The full MongoDB connection string, including credentials, host, port, database name, and any query parameters such as `authSource`. The application will throw an error at startup if this variable is not set.
+</ParamField>
+
+<ParamField path="JWT_SECRET" type="string" required>
+  The secret key used to sign and verify JSON Web Tokens. All tokens issued by `POST /auth/register` and `POST /auth/login` are signed with this value. Any request to a protected route will fail if this value changes after tokens have been issued.
+</ParamField>
+
+<ParamField path="PORT" type="number" default="3000">
+  The port the HTTP server listens on. Defaults to `3000` when not set. Override this in environments where port `3000` is unavailable.
+</ParamField>
+
+## Example `.env` file
+
+Copy `.env.example` from the repository root and update the values for your environment:
+
+```bash
+MONGODB_URL=mongodb://admin:changeme123@localhost:27017/nest-lms?authSource=admin
+JWT_SECRET=your_jwt_secret_key
+```
+
+A minimal local setup pointing at a Docker-based MongoDB instance looks like this:
+
+```bash
+MONGODB_URL=mongodb://admin:changeme123@localhost:27017/nest-lms?authSource=admin
+JWT_SECRET=change-this-to-a-long-random-string
+PORT=3000
+```
+
+<Note>
+  The `.env.example` file in the repository is safe to commit and serves as a reference for required variables. Never commit the actual `.env` file — it contains your real credentials.
+</Note>
+
+## MongoDB connection string format
+
+The `MONGODB_URL` value follows the standard MongoDB connection URI format:
+
+```
+mongodb://<username>:<password>@<host>:<port>/<database>?authSource=<auth_db>
+```
+
+For a MongoDB Atlas cluster, the connection string will look different:
+
+```bash
+MONGODB_URL=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/nest-lms
+```
+
+## JWT secret in production
+
+<Warning>
+  Use a cryptographically random secret in production — never use a short or guessable string like `your_jwt_secret_key`. A compromised `JWT_SECRET` allows anyone to forge valid tokens and access any protected endpoint.
+</Warning>
+
+Generate a secure random secret with Node.js:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
+```
+
+Set the output as your `JWT_SECRET` value in production.
